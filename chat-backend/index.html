@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat App</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body>
+    <div id="messages" style="height: 300px; overflow-y: scroll; border: 1px solid #ccc;"></div>
+    <input id="user" placeholder="နာမည်">
+    <input id="text" placeholder="စာရိုက်ရန်">
+    <button onclick="send()">ပို့မယ်</button>
+
+    <script>
+        const socket = io('http://localhost:3000'); // Online တင်ပြီးရင် Server URL ပြောင်းရန်
+        const msgDiv = document.getElementById('messages');
+
+        socket.on('message', (data) => {
+            msgDiv.innerHTML += `<p><b>${data.user}:</b> ${data.text}</p>`;
+        });
+
+        socket.on('oldMessages', (msgs) => {
+            msgs.forEach(data => {
+                msgDiv.innerHTML += `<p><b>${data.user}:</b> ${data.text}</p>`;
+            });
+        });
+
+        function send() {
+            const user = document.getElementById('user').value;
+            const text = document.getElementById('text').value;
+            socket.emit('message', { user, text });
+        }
+    </script>
+</body>
+</html>
